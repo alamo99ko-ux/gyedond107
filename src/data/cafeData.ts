@@ -34,8 +34,8 @@ export const CAFE_INFO = {
   hours: '매일 08:30 – 20:00',
   weekendHours: '주말 · 공휴일 09:30 – 20:30',
   phone: '02-741-0107',
-  smsPhone: '010 3480 9198',
-  smsPhoneRaw: '01034809198',
+  smsPhone: '010 **** 9198',
+  smsPhoneRaw: '010****9198',
   takeoutNote: '전 메뉴 테이크아웃 및 매장 픽업 가능',
 };
 

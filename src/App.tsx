@@ -486,7 +486,7 @@ export default function App() {
                   className="h-9 px-3.5 rounded-xl bg-[#1F5E46] hover:bg-[#194C38] dark:bg-[#2B7A5B] dark:hover:bg-[#23654B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>010 3480 9198 문자 주문</span>
+                  <span>{CAFE_INFO.smsPhone} 문자 주문</span>
                 </button>
               </div>
             </div>
