@@ -1,0 +1,6 @@
+{
+  "name": "계동 107 커피 로스터스",
+  "description": "서울 종로구 창덕궁1길 41, 계동 107 커피 로스터스 공식 홈페이지 및 간편 픽업 주문",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
