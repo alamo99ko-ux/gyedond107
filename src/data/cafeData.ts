@@ -34,6 +34,8 @@ export const CAFE_INFO = {
   hours: '매일 08:30 – 20:00',
   weekendHours: '주말 · 공휴일 09:30 – 20:30',
   phone: '02-741-0107',
+  smsPhone: '010 3480 9198',
+  smsPhoneRaw: '01034809198',
   takeoutNote: '전 메뉴 테이크아웃 및 매장 픽업 가능',
 };
 
@@ -162,25 +164,31 @@ export const CAFE_PHOTOS: CafePhoto[] = [
     id: 'storefront',
     src: '/assets/aistudio/20261206_113238_8cb05e9a.jpg',
     title: '계동 107 외관',
-    caption: '창덕궁1길 골목 어귀, 화이트 파사드와 골드 레터링이 반기는 로스터리',
+    caption: '창덕궁1길 골목 어귀, 화이트 파사드와 골드 레터링',
+  },
+  {
+    id: 'barista-counter',
+    src: '/assets/aistudio/1796528831152_880a6a55.jpg',
+    title: '로스터리 바 전경',
+    caption: '원목 메뉴판 아래 갓 볶은 원두 그라인더와 시럽 바',
   },
   {
     id: 'woodboard',
     src: '/assets/aistudio/20261206_113247_303315be.jpg',
     title: '원목 시그니처 메뉴판',
-    caption: '아메리카노 · 카페 라떼 · 마약 커피 원두 블렌드 설명이 새겨진 원목 보드',
+    caption: '아메리카노 · 카페 라떼 · 마약 커피 원두 블렌드 보드',
   },
   {
     id: 'counter',
     src: '/assets/aistudio/20261206_113220_46f3d606.jpg',
     title: '에스프레소 바',
-    caption: '갓 내린 커피가 담기는 계동 107 시그니처 슬리브 컵과 에스프레소 바',
+    caption: '계동 107 시그니처 슬리브 컵과 테이크아웃 바',
   },
   {
     id: 'mural-lamp',
     src: '/assets/aistudio/20261206_113204_72f45732.jpg',
     title: '그린 램프 코너',
-    caption: '에메랄드 그린 뱅커스 램프와 핸드 드로잉 벽화가 어우러진 창가 자리',
+    caption: '에메랄드 뱅커스 램프와 핸드 드로잉 벽화 자리',
   },
 ];
 

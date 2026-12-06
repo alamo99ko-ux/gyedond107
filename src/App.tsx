@@ -5,17 +5,18 @@ import {
   Coffee,
   Copy,
   MapPin,
+  MessageSquare,
   Phone,
   ShoppingBag,
 } from 'lucide-react';
 import CafeImage from './components/CafeImage';
 import FloatingSideMenu from './components/FloatingSideMenu';
 import MenuBoardSection from './components/MenuBoardSection';
-import OrderWindowModal, { CartItem } from './components/OrderWindowModal';
+import OrderPanel, { CartItem, OrderTab } from './components/OrderPanel';
+import OrderWindowModal from './components/OrderWindowModal';
 import {
   CAFE_INFO,
   CAFE_PHOTOS,
-  MENU_ITEMS,
   MenuItem,
   TempOption,
 } from './data/cafeData';
@@ -43,6 +44,7 @@ export default function App() {
   });
 
   const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [orderTab, setOrderTab] = useState<OrderTab>('order');
   const [preselectedItem, setPreselectedItem] = useState<MenuItem | null>(null);
   const [preselectedTemp, setPreselectedTemp] = useState<TempOption>('ICE');
   const [activeSection, setActiveSection] = useState('home');
@@ -71,7 +73,7 @@ export default function App() {
   useEffect(() => {
     const sectionIds = ['home', 'menu', 'space', 'location'];
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 140;
+      const scrollPos = window.scrollY + 120;
       let current = 'home';
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -108,7 +110,7 @@ export default function App() {
       return [...prev, newItem];
     });
     const optionSummary = newItem.temp ? ` (${newItem.temp})` : '';
-    setToastMsg(`${newItem.name}${optionSummary} 주문 목록에 담겼습니다.`);
+    setToastMsg(`${newItem.name}${optionSummary} 주문창에 담겼습니다.`);
   };
 
   const handleQuickAdd = (item: MenuItem, temp: TempOption) => {
@@ -132,7 +134,22 @@ export default function App() {
   const handleSelectForOrder = (item: MenuItem, temp: TempOption) => {
     setPreselectedItem(item);
     setPreselectedTemp(temp);
-    setOrderModalOpen(true);
+    setOrderTab('order');
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setOrderModalOpen(true);
+    }
+  };
+
+  const handleOpenSmsTab = () => {
+    setOrderTab('sms');
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setOrderModalOpen(true);
+    } else {
+      const el = document.getElementById('order-panel');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
   };
 
   const handleUpdateQty = (cartId: string, delta: number) => {
@@ -191,7 +208,7 @@ export default function App() {
               href="#menu"
               className="hover:text-[#1D1B18] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              메뉴판
+              메뉴판 · 주문창
             </a>
             <a
               href="#space"
@@ -223,129 +240,153 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Container (sized at compact 1024px max-width so resolution never feels bloated) */}
+      {/* Main Content Container (compact 1024px scale so menu & order window sit cleanly above the fold) */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-20 md:pb-12">
-        {/* Hero Section */}
-        <section id="home" className="scroll-mt-16 pt-6 pb-9 sm:pt-8 sm:pb-11">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between gap-5 py-1">
-              <div>
-                <p className="text-xs font-medium text-[#8C6239] dark:text-[#D4A36A] mb-2">
-                  {CAFE_INFO.neighborhood} · {CAFE_INFO.englishName}
-                </p>
-                <h1 className="font-serif-kr text-2xl sm:text-3xl lg:text-[34px] font-bold leading-snug tracking-tight text-[#1D1B18] dark:text-[#F5F1EB] [text-wrap:balance]">
-                  계동 골목에서 만나는, 정직하게 내린 스페셜티 커피
-                </h1>
-                <p className="mt-3 text-sm leading-relaxed text-[#575149] dark:text-[#BEB7AA] max-w-md">
-                  과테말라, 콜롬비아, 에티오피아 원두를 매일 매장에서 직접 배합하고
-                  로스팅합니다. 아메리카노 한 잔의 깊은 풍미와 달콤한 마약 커피,
-                  계절 과일차까지 부담 없는 가격으로 만나보세요.
-                </p>
-              </div>
+        {/* Compact Intro Strip with Reduced-Size Storefront + New Counter Photo */}
+        <section id="home" className="scroll-mt-16 pt-5 pb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-6 space-y-2.5">
+              <p className="text-xs font-medium text-[#8C6239] dark:text-[#D4A36A]">
+                {CAFE_INFO.neighborhood} · {CAFE_INFO.englishName}
+              </p>
+              <h1 className="font-serif-kr text-xl sm:text-2xl font-bold leading-snug tracking-tight text-[#1D1B18] dark:text-[#F5F1EB] [text-wrap:balance]">
+                계동 107 커피 로스터스 · 메뉴판 &amp; 바로 주문
+              </h1>
+              <p className="text-xs sm:text-[13px] leading-relaxed text-[#575149] dark:text-[#BEB7AA]">
+                {CAFE_INFO.address} · {CAFE_INFO.hours} · 문자 주문{' '}
+                <span className="font-semibold tabular-nums text-[#1D1B18] dark:text-[#F5F1EB]">
+                  {CAFE_INFO.smsPhone}
+                </span>
+              </p>
 
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setOrderModalOpen(true)}
-                    className="h-11 px-5 rounded-xl bg-[#1F5E46] hover:bg-[#194C38] dark:bg-[#2B7A5B] dark:hover:bg-[#23654B] text-white text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>주문창 열기</span>
-                  </button>
-                  <a
-                    href="#menu"
-                    className="h-11 px-5 rounded-xl border border-[#D7CFC2] dark:border-[#3A342D] hover:bg-[#EFEAE1] dark:hover:bg-[#231F1B] text-sm font-semibold text-[#2E2A25] dark:text-[#EAE4DA] flex items-center gap-2 transition-colors whitespace-nowrap"
-                  >
-                    <Coffee className="w-4 h-4 text-[#8C6239] dark:text-[#D4A36A]" />
-                    <span>메뉴판 보기</span>
-                  </a>
-                </div>
-
-                {/* Compact Quick Price Strip */}
-                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E6E0D6] dark:border-[#2B2621]">
-                  {MENU_ITEMS.slice(0, 3).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectForOrder(item, item.defaultTemp)}
-                      className="text-left p-2.5 rounded-xl bg-white dark:bg-[#1C1A17] border border-[#E6E0D6] dark:border-[#2E2924] hover:border-[#8C6239] dark:hover:border-[#C08B53] transition-colors cursor-pointer"
-                    >
-                      <div className="text-xs font-semibold text-[#1D1B18] dark:text-[#F5F1EB] truncate">
-                        {item.name}
-                      </div>
-                      <div className="text-sm font-bold tabular-nums text-[#8C6239] dark:text-[#D4A36A] mt-0.5">
-                        {item.price.toLocaleString()}원
-                      </div>
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href="#menu"
+                  className="h-9 px-3.5 rounded-lg bg-[#1F5E46] hover:bg-[#194C38] dark:bg-[#2B7A5B] dark:hover:bg-[#23654B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Coffee className="w-3.5 h-3.5" />
+                  <span>메뉴판 바로 보기</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleOpenSmsTab}
+                  className="h-9 px-3.5 rounded-lg border border-[#D7CFC2] dark:border-[#3A342D] bg-white dark:bg-[#1C1A17] hover:bg-[#EFEAE1] dark:hover:bg-[#26221D] text-xs font-semibold text-[#1D1B18] dark:text-[#F2EFE9] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#1F5E46] dark:text-[#6CC49E]" />
+                  <span>문자 즉시 주문 ({CAFE_INFO.smsPhone})</span>
+                </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative h-60 sm:h-72 lg:h-full min-h-[260px] rounded-2xl overflow-hidden border border-[#E2DBD0] dark:border-[#2E2924] bg-[#EAE3D7] dark:bg-[#211E1A]">
+            {/* Compact Dual Photo Strip (smaller footprint so Menu & Order Window appear right below) */}
+            <div className="lg:col-span-6 grid grid-cols-2 gap-2.5">
+              <div className="relative h-28 sm:h-36 rounded-xl overflow-hidden border border-[#E2DBD0] dark:border-[#2E2924] bg-[#EAE3D7] dark:bg-[#211E1A]">
                 <CafeImage
                   src={CAFE_PHOTOS[0].src}
-                  alt="계동 107 커피 로스터스 매장 외관"
+                  alt="계동 107 커피 로스터스 외관"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white">
-                  <div className="text-xs font-medium text-[#F2DEC2]">
-                    {CAFE_INFO.address}
-                  </div>
-                  <div className="text-sm font-semibold mt-0.5">
-                    {CAFE_INFO.hours}
-                  </div>
-                </div>
+                <span className="absolute left-2 bottom-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-medium">
+                  계동 107 매장
+                </span>
+              </div>
+              <div className="relative h-28 sm:h-36 rounded-xl overflow-hidden border border-[#E2DBD0] dark:border-[#2E2924] bg-[#EAE3D7] dark:bg-[#211E1A]">
+                <CafeImage
+                  src={CAFE_PHOTOS[1].src}
+                  alt="계동 107 로스터리 바 및 원목 메뉴판"
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute left-2 bottom-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-medium">
+                  로스터리 바 전경
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Prominent Menu Board Section */}
-        <MenuBoardSection
-          onQuickAdd={handleQuickAdd}
-          onSelectForOrder={handleSelectForOrder}
-        />
-
-        {/* Space & Roastery Photo Section */}
+        {/* Primary Workspace: Visible Menu Board (Left) + Live Order Window (Right) */}
         <section
-          id="space"
-          className="scroll-mt-16 py-10 sm:py-12 border-t border-[#E6E0D6] dark:border-[#2B2621]"
+          id="menu"
+          className="scroll-mt-16 pt-5 pb-10 border-t border-[#E6E0D6] dark:border-[#2B2621]"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
             <div>
-              <p className="text-xs font-medium text-[#8C6239] dark:text-[#D4A36A] mb-1">
-                매장 공간 · SPACE &amp; ROASTERY
+              <p className="text-[11px] font-medium tracking-wide text-[#8C6239] dark:text-[#D4A36A]">
+                MENU BOARD &amp; INSTANT ORDER
               </p>
-              <h2 className="font-serif-kr text-xl sm:text-2xl font-bold tracking-tight text-[#1D1B18] dark:text-[#F5F1EB]">
-                계동 107의 따뜻한 오후
+              <h2 className="font-serif-kr text-lg sm:text-xl font-bold tracking-tight text-[#1D1B18] dark:text-[#F5F1EB]">
+                메뉴판 &amp; 실시간 주문창
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#645D53] dark:text-[#B5AEA2]">
+            <p className="text-xs text-[#645D53] dark:text-[#B5AEA2]">
+              메뉴를 담으면 오른쪽 주문창과 문자 주문 메시지에 즉시 반영됩니다.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left: Menu Board */}
+            <div className="lg:col-span-7">
+              <MenuBoardSection
+                onQuickAdd={handleQuickAdd}
+                onSelectForOrder={handleSelectForOrder}
+              />
+            </div>
+
+            {/* Right: Side-by-Side Live Order Window + SMS Immediate Order Tab */}
+            <div id="order-panel" className="lg:col-span-5 lg:sticky lg:top-[68px]">
+              <OrderPanel
+                cart={cart}
+                preselectedItem={preselectedItem}
+                preselectedTemp={preselectedTemp}
+                activeTab={orderTab}
+                onTabChange={setOrderTab}
+                onAddToCart={handleAddToCart}
+                onUpdateQty={handleUpdateQty}
+                onRemoveItem={handleRemoveItem}
+                onClearCart={handleClearCart}
+                compact
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Compact Space & Roastery Photo Gallery (all 5 photos at smaller balanced thumbnail size) */}
+        <section
+          id="space"
+          className="scroll-mt-16 py-8 border-t border-[#E6E0D6] dark:border-[#2B2621]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+            <div>
+              <p className="text-[11px] font-medium text-[#8C6239] dark:text-[#D4A36A]">
+                SPACE &amp; ROASTERY
+              </p>
+              <h2 className="font-serif-kr text-lg sm:text-xl font-bold tracking-tight text-[#1D1B18] dark:text-[#F5F1EB]">
+                매장 공간 둘러보기
+              </h2>
+            </div>
+            <p className="text-xs text-[#645D53] dark:text-[#B5AEA2]">
               창덕궁 돌담길 산책길에 들르기 좋은 아늑한 로스터리입니다.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {CAFE_PHOTOS.map((photo) => (
               <figure
                 key={photo.id}
                 className="rounded-xl overflow-hidden bg-white dark:bg-[#1C1A17] border border-[#E6E0D6] dark:border-[#2E2924] flex flex-col"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-[#EAE3D7] dark:bg-[#231F1B]">
+                <div className="h-24 sm:h-28 overflow-hidden bg-[#EAE3D7] dark:bg-[#231F1B]">
                   <CafeImage
                     src={photo.src}
                     alt={photo.title}
                     className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
-                <figcaption className="p-3.5 flex-1 flex flex-col justify-between gap-1">
-                  <div className="text-sm font-bold text-[#1D1B18] dark:text-[#F5F1EB]">
+                <figcaption className="p-2.5 flex-1 flex flex-col gap-0.5">
+                  <div className="text-xs font-bold text-[#1D1B18] dark:text-[#F5F1EB] truncate">
                     {photo.title}
                   </div>
-                  <p className="text-xs leading-relaxed text-[#645D53] dark:text-[#B5AEA2]">
+                  <p className="text-[11px] leading-snug text-[#645D53] dark:text-[#B5AEA2] line-clamp-2">
                     {photo.caption}
                   </p>
                 </figcaption>
@@ -357,36 +398,36 @@ export default function App() {
         {/* Location & Visit Section */}
         <section
           id="location"
-          className="scroll-mt-16 py-10 sm:py-12 border-t border-[#E6E0D6] dark:border-[#2B2621]"
+          className="scroll-mt-16 py-8 border-t border-[#E6E0D6] dark:border-[#2B2621]"
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-            <div className="md:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1C1A17] border border-[#E6E0D6] dark:border-[#2E2924] flex flex-col justify-between gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div className="md:col-span-8 p-5 rounded-2xl bg-white dark:bg-[#1C1A17] border border-[#E6E0D6] dark:border-[#2E2924] flex flex-col justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#8C6239] dark:text-[#D4A36A] mb-1">
-                  오시는 길 · VISIT US
+                <p className="text-[11px] font-medium text-[#8C6239] dark:text-[#D4A36A] mb-0.5">
+                  VISIT &amp; CONTACT
                 </p>
-                <h2 className="font-serif-kr text-xl sm:text-2xl font-bold text-[#1D1B18] dark:text-[#F5F1EB] mb-4">
-                  계동 107 커피 로스터스
+                <h2 className="font-serif-kr text-lg sm:text-xl font-bold text-[#1D1B18] dark:text-[#F5F1EB] mb-3">
+                  오시는 길 &amp; 문자 주문 안내
                 </h2>
 
-                <dl className="space-y-3 text-xs sm:text-sm">
-                  <div className="flex items-start gap-3">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#1F5E46] dark:text-[#57B48E] shrink-0 mt-0.5" />
                     <div>
                       <dt className="font-semibold text-[#1D1B18] dark:text-[#F5F1EB]">
                         {CAFE_INFO.address}
                       </dt>
                       <dd className="text-[#645D53] dark:text-[#B5AEA2] mt-0.5">
-                        안국역 3번 출구 도보 4분 · 창덕궁1길 입구 맞은편
+                        안국역 3번 출구 도보 4분 · 창덕궁1길 입구
                       </dd>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-2.5">
                     <Clock className="w-4 h-4 text-[#8C6239] dark:text-[#D4A36A] shrink-0 mt-0.5" />
                     <div>
                       <dt className="font-semibold text-[#1D1B18] dark:text-[#F5F1EB]">
-                        영업시간 안내
+                        영업시간
                       </dt>
                       <dd className="text-[#645D53] dark:text-[#B5AEA2] mt-0.5">
                         {CAFE_INFO.hours} · {CAFE_INFO.weekendHours}
@@ -394,25 +435,37 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <MessageSquare className="w-4 h-4 text-[#1F5E46] dark:text-[#57B48E] shrink-0 mt-0.5" />
+                    <div>
+                      <dt className="font-semibold text-[#1D1B18] dark:text-[#F5F1EB] tabular-nums">
+                        문자 주문 · {CAFE_INFO.smsPhone}
+                      </dt>
+                      <dd className="text-[#645D53] dark:text-[#B5AEA2] mt-0.5">
+                        문자 주문 탭에서 메시지를 바로 전송할 수 있습니다.
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
                     <Phone className="w-4 h-4 text-[#8C6239] dark:text-[#D4A36A] shrink-0 mt-0.5" />
                     <div>
                       <dt className="font-semibold text-[#1D1B18] dark:text-[#F5F1EB] tabular-nums">
-                        {CAFE_INFO.phone}
+                        매장 문의 · {CAFE_INFO.phone}
                       </dt>
                       <dd className="text-[#645D53] dark:text-[#B5AEA2] mt-0.5">
-                        원두 단체 선물 및 포장 주문 문의 가능
+                        원두 선물 · 단체 포장 주문 문의
                       </dd>
                     </div>
                   </div>
                 </dl>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="h-10 px-4 rounded-xl border border-[#D7CFC2] dark:border-[#3A342D] hover:bg-[#F3EFE8] dark:hover:bg-[#27231E] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3.5 rounded-xl border border-[#D7CFC2] dark:border-[#3A342D] hover:bg-[#F3EFE8] dark:hover:bg-[#27231E] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copiedAddress ? (
                     <>
@@ -422,23 +475,23 @@ export default function App() {
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>주소 복사하기</span>
+                      <span>주소 복사</span>
                     </>
                   )}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setOrderModalOpen(true)}
-                  className="h-10 px-4 rounded-xl bg-[#1F5E46] hover:bg-[#194C38] dark:bg-[#2B7A5B] dark:hover:bg-[#23654B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  onClick={handleOpenSmsTab}
+                  className="h-9 px-3.5 rounded-xl bg-[#1F5E46] hover:bg-[#194C38] dark:bg-[#2B7A5B] dark:hover:bg-[#23654B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>미리 주문하고 픽업하기</span>
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>010 3480 9198 문자 주문</span>
                 </button>
               </div>
             </div>
 
-            <div className="md:col-span-5 rounded-2xl overflow-hidden border border-[#E6E0D6] dark:border-[#2E2924] bg-[#EAE3D7] dark:bg-[#211E1A] min-h-[220px]">
+            <div className="md:col-span-4 rounded-2xl overflow-hidden border border-[#E6E0D6] dark:border-[#2E2924] bg-[#EAE3D7] dark:bg-[#211E1A] h-40 md:h-auto min-h-[160px]">
               <CafeImage
                 src="/assets/aistudio/20261206_113148_91ccf845.jpg"
                 alt="계동 107 인테리어 핸드 드로잉 벽화"
@@ -450,10 +503,10 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-[#E6E0D6] dark:border-[#2B2621] py-6 px-4 sm:px-6 text-center text-xs text-[#6E675C] dark:text-[#9E968B] pb-20 md:pb-6">
+      <footer className="border-t border-[#E6E0D6] dark:border-[#2B2621] py-5 px-4 sm:px-6 text-center text-xs text-[#6E675C] dark:text-[#9E968B] pb-20 md:pb-5">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>
-            계동 107 COFFEE ROASTERS · {CAFE_INFO.address}
+            계동 107 COFFEE ROASTERS · {CAFE_INFO.address} · 문자 주문 {CAFE_INFO.smsPhone}
           </span>
           <span>© 2026 Gyedong 107. All rights reserved.</span>
         </div>
@@ -468,13 +521,15 @@ export default function App() {
         activeSection={activeSection}
       />
 
-      {/* Order Window Modal */}
+      {/* Order Window Modal (for quick access from top bar / floating menu / mobile) */}
       <OrderWindowModal
         isOpen={orderModalOpen}
         onClose={() => setOrderModalOpen(false)}
         cart={cart}
         preselectedItem={preselectedItem}
         preselectedTemp={preselectedTemp}
+        activeTab={orderTab}
+        onTabChange={setOrderTab}
         onAddToCart={handleAddToCart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
